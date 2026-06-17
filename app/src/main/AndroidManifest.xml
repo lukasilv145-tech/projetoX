@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- INTENTIONALLY NO INTERNET PERMISSION - 100% Offline -->
+    <!-- All processing happens locally on the device -->
+
+    <!-- Required for Accessibility Service -->
+    <uses-permission android:name="android.permission.BIND_ACCESSIBILITY_SERVICE" />
+    
+    <!-- Required for Device Admin - Uninstall Lock -->
+    <uses-permission android:name="android.permission.BIND_DEVICE_ADMIN" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.ContentBlocker"
+        android:usesCleartextTraffic="false"
+        tools:targetApi="31">
+
+        <!-- Main Activity -->
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Settings Activity - PIN Protected -->
+        <activity
+            android:name=".ui.SettingsActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.MainActivity" />
+
+        <!-- PIN Verification Activity -->
+        <activity
+            android:name=".ui.PinActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ContentBlocker.Dialog" />
+
+        <!-- Uninstall Lock Configuration Activity -->
+        <activity
+            android:name=".ui.UninstallLockActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.MainActivity" />
+
+        <!-- Blocked Content Overlay Activity -->
+        <activity
+            android:name=".ui.BlockedOverlayActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ContentBlocker.Overlay" />
+
+        <!-- Custom Accessibility Service for Content Blocking -->
+        <service
+            android:name=".accessibility.BlockerAccessibilityService"
+            android:exported="true"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+        <!-- Device Admin Receiver for Uninstall Lock -->
+        <receiver
+            android:name=".deviceadmin.ContentBlockerDeviceAdmin"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin_receiver" />
+        </receiver>
+
+    </application>
+
+</manifest>
